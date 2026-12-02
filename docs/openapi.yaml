@@ -1,0 +1,105 @@
+openapi: 3.0.3
+info:
+  title: EnterpriseX ERP API
+  version: 1.0.0
+  description: Demo REST API. Use x-demo-role only in the educational environment.
+servers:
+  - url: http://localhost:4000/api/v1
+paths:
+  /health:
+    get:
+      summary: API health
+      responses:
+        '200': {description: Healthy}
+  /dashboard:
+    get:
+      summary: Executive KPI summary
+      responses:
+        '200': {description: KPI data}
+  /purchase-orders:
+    get:
+      summary: List purchase orders
+      responses:
+        '200': {description: Paginated purchase orders}
+    post:
+      summary: Create purchase order
+      parameters:
+        - in: header
+          name: x-demo-role
+          schema: {type: string, example: Procurement}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [vendorId, items]
+              properties:
+                vendorId: {type: string}
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [sku, qty]
+                    properties:
+                      sku: {type: string}
+                      qty: {type: integer, minimum: 1}
+      responses:
+        '201': {description: Created}
+        '400': {description: Validation error}
+  /purchase-orders/{id}/approve:
+    post:
+      summary: Approve a pending PO
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Approved}
+        '409': {description: Invalid state transition}
+  /purchase-orders/{id}/receive:
+    post:
+      summary: Receive an approved PO and post inventory
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Received}
+  /invoices/{id}/post:
+    post:
+      summary: Post invoice once
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Posted}
+        '409': {description: Already posted}
+  /invoices/{id}/pay:
+    post:
+      summary: Record payment
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount]
+              properties:
+                amount: {type: number, exclusiveMinimum: 0}
+      responses:
+        '200': {description: Payment recorded}
+  /reports/summary:
+    get:
+      summary: Consolidated analytics
+      responses:
+        '200': {description: Metrics}

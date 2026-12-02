@@ -1,0 +1,16 @@
+CREATE TABLE vendors(id text PRIMARY KEY, name text NOT NULL, email text, status text NOT NULL DEFAULT 'Active');
+CREATE TABLE products(sku text PRIMARY KEY, name text NOT NULL, category text, unit_price numeric(14,2) NOT NULL CHECK(unit_price >= 0), stock integer NOT NULL DEFAULT 0 CHECK(stock >= 0), reorder_level integer NOT NULL DEFAULT 0);
+CREATE TABLE purchase_orders(id text PRIMARY KEY, vendor_id text NOT NULL REFERENCES vendors(id), status text NOT NULL, total numeric(14,2) NOT NULL CHECK(total >= 0), created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE purchase_order_lines(id text PRIMARY KEY, purchase_order_id text NOT NULL REFERENCES purchase_orders(id), sku text NOT NULL REFERENCES products(sku), quantity integer NOT NULL CHECK(quantity > 0), unit_price numeric(14,2) NOT NULL);
+CREATE TABLE goods_receipts(id text PRIMARY KEY, purchase_order_id text NOT NULL UNIQUE REFERENCES purchase_orders(id), status text NOT NULL, received_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE stock_movements(id text PRIMARY KEY, sku text NOT NULL REFERENCES products(sku), quantity integer NOT NULL, movement_type text NOT NULL, reference text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE invoices(id text PRIMARY KEY, invoice_number text NOT NULL UNIQUE, invoice_type text NOT NULL, party text NOT NULL, reference text NOT NULL, amount numeric(14,2) NOT NULL CHECK(amount >= 0), status text NOT NULL);
+CREATE TABLE payments(id text PRIMARY KEY, invoice_id text NOT NULL REFERENCES invoices(id), amount numeric(14,2) NOT NULL CHECK(amount > 0), idempotency_key text NOT NULL UNIQUE);
+CREATE TABLE accounts(code text PRIMARY KEY, name text NOT NULL, account_type text NOT NULL);
+CREATE TABLE journal_entries(id text PRIMARY KEY, reference text NOT NULL UNIQUE, status text NOT NULL);
+CREATE TABLE journal_lines(id text PRIMARY KEY, journal_id text NOT NULL REFERENCES journal_entries(id), account_code text NOT NULL REFERENCES accounts(code), debit numeric(14,2) NOT NULL DEFAULT 0, credit numeric(14,2) NOT NULL DEFAULT 0, CHECK(debit >= 0 AND credit >= 0), CHECK(NOT(debit > 0 AND credit > 0)));
+CREATE TABLE approvals(id text PRIMARY KEY, entity_type text NOT NULL, entity_id text NOT NULL, status text NOT NULL, requested_by text NOT NULL);
+CREATE TABLE audit_events(id text PRIMARY KEY, actor text NOT NULL, action text NOT NULL, entity_type text NOT NULL, entity_id text NOT NULL, detail jsonb, created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX idx_po_vendor_status ON purchase_orders(vendor_id,status);
+CREATE INDEX idx_stock_sku_date ON stock_movements(sku,created_at DESC);
+CREATE INDEX idx_invoice_status ON invoices(status);

@@ -1,0 +1,50 @@
+{
+  "info": {
+    "name": "EnterpriseX Demo API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4000/api/v1/health"
+      }
+    },
+    {
+      "name": "Dashboard",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4000/api/v1/dashboard"
+      }
+    },
+    {
+      "name": "Create PO",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-demo-role",
+            "value": "Procurement"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"vendorId\":\"V-1001\",\"items\":[{\"sku\":\"SKU-100\",\"qty\":3}]}"
+        },
+        "url": "http://localhost:4000/api/v1/purchase-orders"
+      }
+    },
+    {
+      "name": "List invoices",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:4000/api/v1/invoices"
+      }
+    }
+  ]
+}

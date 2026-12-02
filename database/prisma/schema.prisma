@@ -1,0 +1,17 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+model Vendor { id String @id @default(cuid()) name String email String? status String @default("Active") purchaseOrders PurchaseOrder[] createdAt DateTime @default(now()) }
+model Product { sku String @id name String category String? unitPrice Decimal @db.Decimal(14,2) stock Int @default(0) reorderLevel Int @default(0) movements StockMovement[] }
+model PurchaseOrder { id String @id @default(cuid()) vendorId String vendor Vendor @relation(fields:[vendorId],references:[id]) status String @default("Draft") total Decimal @db.Decimal(14,2) lines PurchaseOrderLine[] createdAt DateTime @default(now()) }
+model PurchaseOrderLine { id String @id @default(cuid()) purchaseOrderId String purchaseOrder PurchaseOrder @relation(fields:[purchaseOrderId],references:[id]) sku String product Product @relation(fields:[sku],references:[sku]) quantity Int unitPrice Decimal @db.Decimal(14,2) }
+model GoodsReceipt { id String @id @default(cuid()) purchaseOrderId String @unique receivedAt DateTime @default(now()) status String @default("Posted") }
+model StockMovement { id String @id @default(cuid()) sku String product Product @relation(fields:[sku],references:[sku]) quantity Int movementType String reference String createdAt DateTime @default(now()) }
+model SalesOrder { id String @id @default(cuid()) customer String status String @default("Draft") total Decimal @db.Decimal(14,2) createdAt DateTime @default(now()) }
+model Invoice { id String @id @default(cuid()) invoiceNumber String @unique type String party String reference String amount Decimal @db.Decimal(14,2) status String @default("Unpaid") createdAt DateTime @default(now()) }
+model Payment { id String @id @default(cuid()) invoiceId String amount Decimal @db.Decimal(14,2) idempotencyKey String @unique createdAt DateTime @default(now()) }
+model Account { code String @id name String accountType String }
+model JournalEntry { id String @id @default(cuid()) reference String @unique status String createdAt DateTime @default(now()) lines JournalLine[] }
+model JournalLine { id String @id @default(cuid()) journalEntryId String journalEntry JournalEntry @relation(fields:[journalEntryId],references:[id]) accountCode String account Account @relation(fields:[accountCode],references:[code]) debit Decimal @db.Decimal(14,2) credit Decimal @db.Decimal(14,2) }
+model Approval { id String @id @default(cuid()) entityType String entityId String status String requestedBy String createdAt DateTime @default(now()) }
+model AuditEvent { id String @id @default(cuid()) actor String action String entityType String entityId String detail Json? createdAt DateTime @default(now()) }
+model FinancialPeriod { id String @id @default(cuid()) name String startsAt DateTime endsAt DateTime status String @default("Open") }

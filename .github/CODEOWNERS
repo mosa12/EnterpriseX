@@ -1,0 +1,4 @@
+* @project-maintainer
+/apps/api/ @backend-owner
+/apps/web/ @frontend-owner
+/database/ @data-owner
